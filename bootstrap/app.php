@@ -26,4 +26,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 'errors' => ['start_time' => [$e->getMessage()]],
             ], 422);
         });
+
+        // A tenant route hit on the central (or an unknown) domain is
+        // a client error, not a server error: answer 404 JSON instead
+        // of stancl's default 500.
+        $exceptions->render(function (\Stancl\Tenancy\Exceptions\TenantCouldNotBeIdentifiedOnDomainException $e, Request $request) {
+            return response()->json([
+                'message' => 'Clinic not found for this domain.',
+            ], 404);
+        });
     })->create();

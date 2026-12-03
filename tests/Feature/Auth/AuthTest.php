@@ -24,6 +24,24 @@ test('a clinic can register and receives a token and admin user', function () {
         ->assertJsonPath('user.roles', ['admin']);
 });
 
+test('registration works with the database cache store (production config)', function () {
+    // Regression: tenant databases must contain the cache/jobs tables,
+    // otherwise the permission cache flush during seeding fails with
+    // "relation cache does not exist" when CACHE_STORE=database.
+    config(['cache.default' => 'database']);
+
+    $response = $this->postJson('/api/v1/auth/register', [
+        'clinic_name' => 'Clinique Cache',
+        'slug' => 'clinique-cache',
+        'name' => 'Admin Cache',
+        'email' => 'admin@clinique-cache.local',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+    ]);
+
+    $response->assertStatus(201)->assertJsonStructure(['token']);
+});
+
 test('registration rejects a duplicate slug', function () {
     Tenant::factory()->create(['slug' => 'taken-slug']);
 
