@@ -3,6 +3,11 @@ set -e
 
 cd /var/www/html
 
+# Apache runs as www-data but inherits HOME=/root; libpq then tries
+# to read /root/.postgresql/postgresql.crt for SSL connections and
+# fails with "Permission denied". Point HOME at a readable dir.
+export HOME=/tmp
+
 # If no APP_KEY is provided via environment, generate an ephemeral
 # one so the app can boot (sessions reset on each redeploy; set a
 # fixed APP_KEY in Render for stability).
