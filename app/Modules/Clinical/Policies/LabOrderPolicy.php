@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Clinical\Policies;
 
+use App\Shared\Support\Permissions\ClinicalPermissions;
+
 use App\Modules\Clinical\Models\LabOrder;
 use App\Modules\Clinical\Models\LabResult;
 use App\Modules\Foundation\Models\User;

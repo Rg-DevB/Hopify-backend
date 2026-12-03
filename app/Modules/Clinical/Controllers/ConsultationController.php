@@ -13,6 +13,7 @@ use App\Modules\Clinical\Models\Consultation;
 use App\Modules\Clinical\Repositories\ConsultationRepositoryInterface;
 use App\Modules\Clinical\Requests\FinalizeConsultationRequest;
 use App\Modules\Clinical\Requests\StoreConsultationRequest;
+use App\Modules\Clinical\Requests\UpdateConsultationRequest;
 use App\Modules\Clinical\Resources\ConsultationResource;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
@@ -52,6 +53,21 @@ class ConsultationController extends Controller
         }
 
         $this->authorize('view', $consultation);
+
+        return new ConsultationResource($consultation);
+    }
+
+    public function update(UpdateConsultationRequest $request, string $uuid)
+    {
+        $consultation = $this->repository->findByUuid($uuid, false);
+
+        if (! $consultation) {
+            return response()->json(['message' => 'Consultation not found'], 404);
+        }
+
+        $this->authorize('update', $consultation);
+
+        $consultation = $this->repository->update($consultation, $request->validated());
 
         return new ConsultationResource($consultation);
     }

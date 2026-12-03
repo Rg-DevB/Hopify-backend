@@ -23,6 +23,7 @@ Route::middleware([
     Route::get('consultations/patient/{patientUuid}', [ConsultationController::class, 'byPatient']);
     Route::get('consultations/doctor/{doctorUuid}', [ConsultationController::class, 'byDoctor']);
     Route::get('consultations/{uuid}', [ConsultationController::class, 'show']);
+    Route::put('consultations/{uuid}', [ConsultationController::class, 'update']);
     Route::post('consultations/{uuid}/finalize', [ConsultationController::class, 'finalize']);
 
     Route::get('prescriptions', [PrescriptionController::class, 'index']);

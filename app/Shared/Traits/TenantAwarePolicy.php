@@ -21,7 +21,7 @@ trait TenantAwarePolicy
          * on vérifie également sa cohérence.
          */
         if (tenancy()->initialized) {
-            $modelTenantId = $model->getAttribute('tenant_id');
+            $modelTenantId = $model->getAttributes()['tenant_id'] ?? null;
 
             if ($modelTenantId !== null) {
                 return (string) $modelTenantId
@@ -36,8 +36,8 @@ trait TenantAwarePolicy
          * à une ressource tenant-scoped sans une correspondance
          * explicite de tenant_id.
          */
-        $userTenantId = $user->getAttribute('tenant_id');
-        $modelTenantId = $model->getAttribute('tenant_id');
+        $userTenantId = $user->getAttributes()['tenant_id'] ?? null;
+        $modelTenantId = $model->getAttributes()['tenant_id'] ?? null;
 
         return $userTenantId !== null
             && $modelTenantId !== null

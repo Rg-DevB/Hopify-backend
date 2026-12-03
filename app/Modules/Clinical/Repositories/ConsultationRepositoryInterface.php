@@ -40,4 +40,6 @@ interface ConsultationRepositoryInterface
     ): LengthAwarePaginator;
 
     public function create(array $data): Consultation;
+
+    public function update(Consultation $consultation, array $data): Consultation;
 }
