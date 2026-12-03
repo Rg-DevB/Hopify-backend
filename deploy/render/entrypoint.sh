@@ -3,6 +3,14 @@ set -e
 
 cd /var/www/html
 
+# If no APP_KEY is provided via environment, generate an ephemeral
+# one so the app can boot (sessions reset on each redeploy; set a
+# fixed APP_KEY in Render for stability).
+if [ -z "${APP_KEY:-}" ]; then
+  export APP_KEY="$(php artisan key:generate --show)"
+  echo "WARNING: ephemeral APP_KEY generated. Set APP_KEY in Render env vars for stability."
+fi
+
 # Render injects $PORT; Apache must listen on it.
 PORT="${PORT:-80}"
 sed -i "s/^Listen .*/Listen ${PORT}/" /etc/apache2/ports.conf
