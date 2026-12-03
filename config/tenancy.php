@@ -22,6 +22,13 @@ return [
     ],
 
     /**
+     * Suffix used to build a new tenant's domain from its slug
+     * at registration time (slug + '.' + suffix). In production
+     * this is the platform domain, e.g. hopify.app.
+     */
+    'domain_suffix' => env('TENANT_DOMAIN_SUFFIX', 'localhost'),
+
+    /**
      * Tenancy bootstrappers are executed when tenancy is initialized.
      * Their responsibility is making Laravel features tenant-aware.
      *

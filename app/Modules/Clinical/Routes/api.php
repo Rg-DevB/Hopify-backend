@@ -12,9 +12,11 @@ use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
 Route::middleware([
     'api',
-    'auth:sanctum',
+    // Tenancy must be initialized before Sanctum: personal
+    // access tokens live in the tenant database.
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
+    'auth:sanctum',
 ])->prefix('api/v1')->group(function () {
     Route::get('consultations', [ConsultationController::class, 'index']);
     Route::post('consultations', [ConsultationController::class, 'store']);
