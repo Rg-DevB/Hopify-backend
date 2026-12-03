@@ -68,11 +68,13 @@ return [
             'sqlite' => Stancl\Tenancy\TenantDatabaseManagers\SQLiteDatabaseManager::class,
             'mysql' => Stancl\Tenancy\TenantDatabaseManagers\MySQLDatabaseManager::class,
             'mariadb' => Stancl\Tenancy\TenantDatabaseManagers\MySQLDatabaseManager::class,
-            // Schema-per-tenant (not database-per-tenant): the
-            // production database is Supabase, which provides a
-            // single Postgres database. Each tenant gets its own
-            // schema inside it. See docs/supabase-setup.md.
-            'pgsql' => Stancl\Tenancy\TenantDatabaseManagers\PostgreSQLSchemaManager::class,
+            // Database-per-tenant: production runs on our own
+            // PostgreSQL server (Oracle Cloud VM), where the app
+            // user has CREATEDB and can create one database per
+            // clinic on demand. See docs/deployment-oracle.md.
+            // (If the DB ever moves to a single-database host such
+            // as Supabase, switch this to PostgreSQLSchemaManager.)
+            'pgsql' => Stancl\Tenancy\TenantDatabaseManagers\PostgreSQLDatabaseManager::class,
 
         /**
          * Use this database manager for MySQL to have a DB user created for each tenant database.
