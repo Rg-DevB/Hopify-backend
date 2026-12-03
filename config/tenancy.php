@@ -68,7 +68,11 @@ return [
             'sqlite' => Stancl\Tenancy\TenantDatabaseManagers\SQLiteDatabaseManager::class,
             'mysql' => Stancl\Tenancy\TenantDatabaseManagers\MySQLDatabaseManager::class,
             'mariadb' => Stancl\Tenancy\TenantDatabaseManagers\MySQLDatabaseManager::class,
-            'pgsql' => Stancl\Tenancy\TenantDatabaseManagers\PostgreSQLDatabaseManager::class,
+            // Schema-per-tenant (not database-per-tenant): the
+            // production database is Supabase, which provides a
+            // single Postgres database. Each tenant gets its own
+            // schema inside it. See docs/supabase-setup.md.
+            'pgsql' => Stancl\Tenancy\TenantDatabaseManagers\PostgreSQLSchemaManager::class,
 
         /**
          * Use this database manager for MySQL to have a DB user created for each tenant database.

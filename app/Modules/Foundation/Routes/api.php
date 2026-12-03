@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Foundation\Controllers\AuthController;
+use App\Modules\Foundation\Controllers\DashboardController;
 use App\Modules\Foundation\Controllers\DepartmentController;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
@@ -35,4 +36,17 @@ Route::middleware([
     Route::apiResource('departments', DepartmentController::class);
     Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::get('auth/me', [AuthController::class, 'me']);
+
+    Route::prefix('dashboard')->group(function () {
+        Route::get('kpis', [DashboardController::class, 'kpis']);
+        Route::get('beds', [DashboardController::class, 'beds']);
+        Route::get('appointments/today', [DashboardController::class, 'appointmentsToday']);
+        Route::get('alerts', [DashboardController::class, 'alerts']);
+        Route::get('clinical', [DashboardController::class, 'clinical']);
+        Route::get('pharmacy', [DashboardController::class, 'pharmacy']);
+        Route::get('finance', [DashboardController::class, 'finance']);
+        Route::get('hr', [DashboardController::class, 'hr']);
+        Route::get('charts', [DashboardController::class, 'charts']);
+        Route::get('feed', [DashboardController::class, 'feed']);
+    });
 });
