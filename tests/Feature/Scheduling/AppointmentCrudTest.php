@@ -7,7 +7,7 @@ use App\Modules\Scheduling\Models\Appointment;
 use App\Modules\Scheduling\Models\DoctorSchedule;
 use App\Modules\Patient\Models\Patient;
 use App\Modules\Hr\Models\Employee;
-use Stancl\Tenancy\Database\Models\Tenant;
+use App\Modules\Foundation\Models\Tenant;
 use Carbon\Carbon;
 
 uses()->group('scheduling', 'crud');

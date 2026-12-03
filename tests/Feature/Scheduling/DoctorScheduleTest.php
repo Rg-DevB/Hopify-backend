@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Modules\Foundation\Models\User;
 use App\Modules\Scheduling\Models\DoctorSchedule;
 use App\Modules\Hr\Models\Employee;
-use Stancl\Tenancy\Database\Models\Tenant;
+use App\Modules\Foundation\Models\Tenant;
 
 uses()->group('scheduling', 'doctor_schedule');
 

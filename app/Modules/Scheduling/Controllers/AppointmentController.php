@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Modules\Scheduling\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Scheduling\Actions\CreateAppointmentAction;
 use App\Modules\Scheduling\Actions\CancelAppointmentAction;
+use App\Modules\Scheduling\Actions\CreateAppointmentAction;
+use App\Modules\Scheduling\Actions\UpdateAppointmentAction;
 use App\Modules\Scheduling\DTOs\CreateAppointmentDTO;
-use App\Modules\Scheduling\Requests\StoreAppointmentRequest;
-use App\Modules\Scheduling\Resources\AppointmentResource;
+use App\Modules\Scheduling\Models\Appointment;
 use App\Modules\Scheduling\Repositories\AppointmentRepositoryInterface;
-use Illuminate\Http\Request;
+use App\Modules\Scheduling\Requests\StoreAppointmentRequest;
+use App\Modules\Scheduling\Requests\UpdateAppointmentStatusRequest;
+use App\Modules\Scheduling\Resources\AppointmentResource;
+use App\Shared\Enums\AppointmentStatus;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\Request;
 
 class AppointmentController extends Controller
 {
@@ -24,25 +28,48 @@ class AppointmentController extends Controller
 
     public function index(Request $request)
     {
-        $this->authorize('viewAny', \App\Modules\Scheduling\Models\Appointment::class);
-        $appointments = $this->repository->getDoctorAppointments(
-            $request->query('doctor_uuid'),
-            $request->query('date', date('Y-m-d'))
+        $this->authorize('viewAny', Appointment::class);
+
+        $doctorUuid = $request->query('doctor_uuid');
+
+        if ($doctorUuid) {
+            $appointments = $this->repository->getDoctorAppointments(
+                $doctorUuid,
+                $request->query('date', date('Y-m-d'))
+            );
+
+            return AppointmentResource::collection($appointments);
+        }
+
+        return AppointmentResource::collection(
+            $this->repository->getAll($request->all())
         );
-        return AppointmentResource::collection($appointments);
     }
 
     public function store(StoreAppointmentRequest $request, CreateAppointmentAction $action)
     {
-        $this->authorize('create', \App\Modules\Scheduling\Models\Appointment::class);
+        $this->authorize('create', Appointment::class);
         $dto = CreateAppointmentDTO::fromRequest($request);
         $appointment = $action->execute($dto);
+
         return new AppointmentResource($appointment);
     }
 
-    public function cancel(Request $request, string $uuid, CancelAppointmentAction $action)
+    public function show(string $uuid)
     {
-        $request->validate(['reason' => 'required|string']);
+        $appointment = $this->repository->findByUuid($uuid);
+
+        if (! $appointment) {
+            return response()->json(['message' => 'Appointment not found'], 404);
+        }
+
+        $this->authorize('view', $appointment);
+
+        return new AppointmentResource($appointment);
+    }
+
+    public function update(StoreAppointmentRequest $request, string $uuid, UpdateAppointmentAction $action)
+    {
         $appointment = $this->repository->findByUuid($uuid);
 
         if (! $appointment) {
@@ -50,66 +77,86 @@ class AppointmentController extends Controller
         }
 
         $this->authorize('update', $appointment);
-        $appointment = $action->execute($uuid, $request->reason);
-        return new AppointmentResource($appointment);
-    }
-}
-
-
-/**
- * 
- * 
- * <?php
-
-namespace App\Modules\Scheduling\Controllers;
-
-use App\Http\Controllers\Controller;
-use App\Modules\Scheduling\Actions\CreateAppointmentAction;
-use App\Modules\Scheduling\Actions\CancelAppointmentAction;
-use App\Modules\Scheduling\DTOs\CreateAppointmentDTO;
-use App\Modules\Scheduling\Requests\StoreAppointmentRequest;
-use App\Modules\Scheduling\Resources\AppointmentResource;
-use App\Modules\Scheduling\Repositories\AppointmentRepositoryInterface;
-use Illuminate\Http\Request;
-
-class AppointmentController extends Controller
-{
-    public function __construct(
-        protected AppointmentRepositoryInterface $repository
-    ) {}
-
-    public function index(Request $request)
-    {
-        $appointments = $this->repository->getDoctorAppointments(
-            $request->query('doctor_uuid'),
-            $request->query('date', date('Y-m-d'))
-        );
-
-        return AppointmentResource::collection($appointments);
-    }
-
-    public function store(StoreAppointmentRequest $request, CreateAppointmentAction $action)
-    {
         $dto = CreateAppointmentDTO::fromRequest($request);
-        $appointment = $action->execute($dto);
+        $appointment = $action->execute($uuid, $dto);
 
         return new AppointmentResource($appointment);
     }
 
     public function cancel(Request $request, string $uuid, CancelAppointmentAction $action)
     {
-        $request->validate(['reason' => 'required|string']);
-        
-        $appointment = $action->execute($uuid, $request->reason);
+        $request->validate([
+            'reason' => 'sometimes|nullable|string',
+            'cancellation_notes' => 'sometimes|nullable|string',
+        ]);
+
+        $appointment = $this->repository->findByUuid($uuid);
+
+        if (! $appointment) {
+            return response()->json(['message' => 'Appointment not found'], 404);
+        }
+
+        $this->authorize('cancel', $appointment);
+
+        $reason = $request->input('reason') ?? $request->input('cancellation_notes') ?? '';
+        $appointment = $action->execute($uuid, $reason);
 
         return new AppointmentResource($appointment);
     }
+
+    public function confirm(string $uuid)
+    {
+        return $this->changeStatus($uuid, AppointmentStatus::Confirmed, 'confirm');
+    }
+
+    public function complete(string $uuid)
+    {
+        return $this->changeStatus($uuid, AppointmentStatus::Completed, 'complete');
+    }
+
+    public function updateStatus(UpdateAppointmentStatusRequest $request, string $uuid)
+    {
+        $appointment = $this->repository->findByUuid($uuid);
+
+        if (! $appointment) {
+            return response()->json(['message' => 'Appointment not found'], 404);
+        }
+
+        $this->authorize('update', $appointment);
+        $this->repository->updateStatus($uuid, $request->validated('status'));
+
+        return new AppointmentResource($appointment->fresh());
+    }
+
+    public function byDoctor(Request $request, string $doctorUuid)
+    {
+        $this->authorize('viewAny', Appointment::class);
+
+        return AppointmentResource::collection(
+            $this->repository->findByDoctor($doctorUuid, $request->query('date'))
+        );
+    }
+
+    public function byPatient(string $patientUuid)
+    {
+        $this->authorize('viewAny', Appointment::class);
+
+        return AppointmentResource::collection(
+            $this->repository->findByPatient($patientUuid)
+        );
+    }
+
+    private function changeStatus(string $uuid, AppointmentStatus $status, string $ability)
+    {
+        $appointment = $this->repository->findByUuid($uuid);
+
+        if (! $appointment) {
+            return response()->json(['message' => 'Appointment not found'], 404);
+        }
+
+        $this->authorize($ability, $appointment);
+        $this->repository->updateStatus($uuid, $status->value);
+
+        return new AppointmentResource($appointment->fresh());
+    }
 }
- * 
- */
-
-
-
-
-
-

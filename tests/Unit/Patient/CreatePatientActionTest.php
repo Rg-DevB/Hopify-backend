@@ -6,7 +6,7 @@ use App\Modules\Patient\Actions\CreatePatientAction;
 use App\Modules\Patient\DTOs\CreatePatientDTO;
 use App\Modules\Patient\Models\Patient;
 use App\Modules\Patient\Repositories\PatientRepositoryInterface;
-use Stancl\Tenancy\Database\Models\Tenant;
+use App\Modules\Foundation\Models\Tenant;
 
 uses()->group('patient', 'unit', 'action');
 

@@ -31,4 +31,19 @@ class DoctorSchedule extends Model
     {
         return $this->belongsTo(User::class, 'doctor_uuid', 'uuid');
     }
+
+    public function scopeByDoctor($query, string $doctorUuid)
+    {
+        return $query->where('doctor_uuid', $doctorUuid);
+    }
+
+    public function scopeByDay($query, int $dayOfWeek)
+    {
+        return $query->where('day_of_week', $dayOfWeek);
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
 }

@@ -33,7 +33,7 @@ class AdmitPatientAction
         $bed = $this->bedRepository->findByUuid($dto->bed_uuid);
         if (! $bed || ! $bed->isAvailable()) {
             throw ValidationException::withMessages([
-                'bed_uuid' => ['Le lit sélectionné n'est pas disponible.'],
+                'bed_uuid' => ["Le lit sélectionné n'est pas disponible."],
             ]);
         }
 

@@ -11,24 +11,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Builder;
-use App\Modules\Foundation\Models\Tenant;
-use App\Shared\Enums\BloodTypeEnum;
-use App\Shared\Enums\GenderEnum;
+use App\Shared\Traits\BelongsToTenant;
+use Illuminate\Support\Str;
+use App\Shared\Enums\BloodType;
+use App\Shared\Enums\Gender;
 use App\Modules\Patient\Models\Allergy;
 use App\Modules\Patient\Models\MedicalAntecedent;
 use App\Modules\Patient\Models\PatientContact;
 use App\Modules\Patient\Models\PatientInsurance;
-use App\Modules\Clinical\Models\Consultation;
-use App\Modules\Hospitalization\Models\Hospitalization;
-use App\Modules\Billing\Models\Invoice;
-use App\Modules\Clinical\Models\Prescription;
-use App\Modules\Clinical\Models\LabOrder;
-use App\Modules\Clinical\Models\MedicalHistory;
 
 
 class Patient extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant;
 
     protected $primaryKey = 'uuid'; // Re-passage à uuid
     public $incrementing = false;
@@ -59,16 +54,23 @@ class Patient extends Model
         'deceased_at' => 'datetime',
         'metadata' => 'json',
         'address' => 'json',
-        'gender' => GenderEnum::class,
-        'blood_type' => BloodTypeEnum::class,
+        'gender' => Gender::class,
+        'blood_type' => BloodType::class,
     ];
+
+    protected static function booted(): void
+    {
+        // MRN is NOT NULL in the schema: always generate one when
+        // the caller (action, factory, seeder) did not provide it.
+        static::creating(function (Patient $patient) {
+            if (empty($patient->mrn)) {
+                $patient->mrn = 'PAT-' . date('Ym') . '-' . strtoupper(Str::random(4));
+            }
+        });
+    }
 
     // --- Relations ---
 
-    public function tenant(): BelongsTo          
-    { 
-        return $this->belongsTo(Tenant::class, 'tenant_id', 'id'); 
-    }
 
     public function contacts(): HasMany
     {

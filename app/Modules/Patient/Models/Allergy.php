@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Builder;
-use App\Modules\HR\Models\Employee;
+use App\Modules\Hr\Models\Employee;
 use App\Shared\Enums\AllergySeverity;
 
 class Allergy extends Model

@@ -4,7 +4,9 @@ namespace App\Modules\Patient\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PatientInsurance extends Model
 {
@@ -37,7 +39,7 @@ class PatientInsurance extends Model
 
     public function insuranceCompany(): BelongsTo 
     { 
-        return $this->belongsTo(InsuranceCompany::class); 
+        return $this->belongsTo(InsuranceCompany::class, 'insurance_company_id', 'uuid'); 
     }
 
     public function scopeActive(Builder $q): Builder  

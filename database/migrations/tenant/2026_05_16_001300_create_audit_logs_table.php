@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->uuid('uuid')->primary();
+            $table->string('tenant_id')->nullable()->index();
             $table->uuid('user_uuid')->nullable()->index(); // L'utilisateur qui a fait l'action
             $table->string('action')->index(); // ex: patient.updated
             $table->string('model_type');

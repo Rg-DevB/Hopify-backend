@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Modules\Foundation\Models\User;
 use App\Modules\Scheduling\Models\Appointment;
 use App\Modules\Scheduling\Policies\AppointmentPolicy;
-use Stancl\Tenancy\Database\Models\Tenant;
+use App\Modules\Foundation\Models\Tenant;
 
 uses()->group('scheduling', 'security', 'policy');
 

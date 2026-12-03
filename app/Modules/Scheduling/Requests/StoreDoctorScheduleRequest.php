@@ -28,7 +28,7 @@ class StoreDoctorScheduleRequest extends FormRequest
     {
         return [
             'day_of_week.between' => 'Le jour doit être entre 0 (dimanche) et 6 (samedi).',
-            'end_time.after' => 'L'heure de fin doit être après l'heure de début.',
+            'end_time.after' => "L'heure de fin doit être après l'heure de début.",
         ];
     }
 }

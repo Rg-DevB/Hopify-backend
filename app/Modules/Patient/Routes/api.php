@@ -2,18 +2,30 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Facades\Route;
+use App\Modules\Patient\Controllers\AllergyController;
+use App\Modules\Patient\Controllers\MedicalAntecedentController;
 use App\Modules\Patient\Controllers\PatientController;
+use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
-/*Route::prefix('api/v1')->middleware('api')->group(function () {
-    Route::apiResource('patients', PatientController::class);
-});
-*/
-
-Route::middleware(['api','auth:sanctum',
+Route::middleware([
+    'api',
+    'auth:sanctum',
     InitializeTenancyByDomain::class,
-    PreventAccessFromCentralDomains::class,])->prefix('api/v1')->group(function () {
+    PreventAccessFromCentralDomains::class,
+])->prefix('api/v1')->group(function () {
     Route::apiResource('patients', PatientController::class);
+
+    Route::get('patients/{patientUuid}/allergies', [AllergyController::class, 'index']);
+    Route::post('patients/{patientUuid}/allergies', [AllergyController::class, 'store']);
+    Route::get('allergies/{uuid}', [AllergyController::class, 'show']);
+    Route::put('allergies/{uuid}', [AllergyController::class, 'update']);
+    Route::delete('allergies/{uuid}', [AllergyController::class, 'destroy']);
+
+    Route::get('patients/{patientUuid}/medical-antecedents', [MedicalAntecedentController::class, 'index']);
+    Route::post('patients/{patientUuid}/medical-antecedents', [MedicalAntecedentController::class, 'store']);
+    Route::get('medical-antecedents/{uuid}', [MedicalAntecedentController::class, 'show']);
+    Route::put('medical-antecedents/{uuid}', [MedicalAntecedentController::class, 'update']);
+    Route::delete('medical-antecedents/{uuid}', [MedicalAntecedentController::class, 'destroy']);
 });

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Foundation\Models\User;
 use App\Modules\Patient\Models\Patient;
-use Stancl\Tenancy\Database\Models\Tenant;
+use App\Modules\Foundation\Models\Tenant;
 
 uses()->group('tenancy', 'security');
 
