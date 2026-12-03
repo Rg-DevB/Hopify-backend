@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Foundation\Controllers\AuditLogController;
 use App\Modules\Foundation\Controllers\AuthController;
 use App\Modules\Foundation\Controllers\DashboardController;
 use App\Modules\Foundation\Controllers\DepartmentController;
@@ -23,6 +24,8 @@ Route::middleware([
     PreventAccessFromCentralDomains::class,
 ])->prefix('api/v1')->group(function () {
     Route::post('auth/login', [AuthController::class, 'login']);
+    Route::post('auth/forgot-password', [AuthController::class, 'forgotPassword']);
+    Route::post('auth/reset-password', [AuthController::class, 'resetPassword']);
 });
 
 Route::middleware([
@@ -34,6 +37,7 @@ Route::middleware([
     'auth:sanctum',
 ])->prefix('api/v1')->group(function () {
     Route::apiResource('departments', DepartmentController::class);
+    Route::get('audit-logs', [AuditLogController::class, 'index']);
     Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::get('auth/me', [AuthController::class, 'me']);
 

@@ -76,11 +76,32 @@ class DashboardController extends Controller
                 'available_since' => $bed->status_changed_at?->toIso8601String(),
             ]);
 
+        $allBeds = Bed::with('room.department')->limit(500)->get();
+
+        $byDepartment = $allBeds
+            ->groupBy(fn (Bed $bed) => $bed->room?->department?->name ?? 'Unassigned')
+            ->map(fn ($beds, string $name) => [
+                'name' => $name,
+                'capacity' => $beds->count(),
+                'occupied' => $beds->where('status', 'occupied')->count(),
+            ])
+            ->values();
+
+        $bedList = $allBeds->map(fn (Bed $bed) => [
+            'uuid' => $bed->uuid,
+            'name' => $bed->name,
+            'status' => $bed->status,
+            'room' => $bed->room?->name,
+            'department' => $bed->room?->department?->name ?? 'Unassigned',
+        ]);
+
         return response()->json(['data' => [
             'total' => $total,
             'by_status' => $byStatus,
             'occupancy_rate' => $total > 0 ? round(($byStatus['occupied'] ?? 0) / $total * 100, 1) : 0,
             'available' => $available,
+            'by_department' => $byDepartment,
+            'beds' => $bedList,
         ]]);
     }
 

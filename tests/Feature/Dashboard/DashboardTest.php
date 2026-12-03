@@ -51,3 +51,11 @@ test('dashboard requires authentication', function () {
         $this->getJson('/api/v1/dashboard/kpis')->assertStatus(401);
     });
 });
+
+test('audit logs endpoint responds for authenticated users', function () {
+    $this->tenant->run(function () {
+        $this->getJson('/api/v1/audit-logs')
+            ->assertStatus(200)
+            ->assertJsonStructure(['data']);
+    });
+});

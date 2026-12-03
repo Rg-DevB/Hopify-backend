@@ -7,12 +7,15 @@ namespace App\Modules\Foundation\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Foundation\Actions\RegisterClinicAction;
 use App\Modules\Foundation\Models\User;
+use App\Modules\Foundation\Requests\ForgotPasswordRequest;
 use App\Modules\Foundation\Requests\LoginRequest;
 use App\Modules\Foundation\Requests\RegisterRequest;
+use App\Modules\Foundation\Requests\ResetPasswordRequest;
 use App\Modules\Foundation\Resources\UserResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -61,6 +64,42 @@ class AuthController extends Controller
                 'slug' => tenant('slug'),
             ],
         ]);
+    }
+
+    /**
+     * Send a password reset link. Always answers with the same
+     * generic message, whether the email exists or not.
+     */
+    public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
+    {
+        Password::sendResetLink($request->validated());
+
+        return response()->json([
+            'message' => 'If an account exists for this email, a password reset link has been sent.',
+        ]);
+    }
+
+    /**
+     * Reset the password with the emailed token and revoke
+     * every existing API token for the user.
+     */
+    public function resetPassword(ResetPasswordRequest $request): JsonResponse
+    {
+        $status = Password::reset(
+            $request->validated(),
+            function (User $user, string $password) {
+                $user->forceFill(['password' => $password])->save();
+                $user->tokens()->delete();
+            }
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            throw ValidationException::withMessages([
+                'email' => [__($status)],
+            ]);
+        }
+
+        return response()->json(['message' => 'Your password has been reset.']);
     }
 
     /**

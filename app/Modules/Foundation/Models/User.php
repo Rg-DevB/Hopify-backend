@@ -44,4 +44,13 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Employee::class,'employee_uuid','uuid');
     }
+
+    /**
+     * Send the password reset notification (API variant: the
+     * link targets the frontend reset page).
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new \App\Modules\Foundation\Notifications\ResetPasswordNotification($token));
+    }
 }
