@@ -21,11 +21,6 @@ class PatientController extends Controller
     public function __construct(
         protected PatientRepositoryInterface $repository
     ) {
-        $this->authorizeResource(
-            \App\Modules\Patient\Models\Patient::class,
-            'patient',
-            ['except' => ['index', 'store']]
-        );
     }
 
     public function index(Request $request)
@@ -49,6 +44,7 @@ class PatientController extends Controller
         if (! $patient) {
             return response()->json(['message' => 'Patient not found'], 404);
         }
+        $this->authorize('view', $patient);
         return new PatientResource($patient);
     }
 
@@ -58,6 +54,7 @@ class PatientController extends Controller
         if (! $patient) {
             return response()->json(['message' => 'Patient not found'], 404);
         }
+        $this->authorize('update', $patient);
         $this->repository->update($uuid, $request->validated());
         return new PatientResource($patient->fresh());
     }
@@ -68,6 +65,7 @@ class PatientController extends Controller
         if (! $patient) {
             return response()->json(['message' => 'Patient not found'], 404);
         }
+        $this->authorize('delete', $patient);
         $this->repository->delete($uuid);
         return response()->json(['message' => 'Patient deleted'], 200);
     }

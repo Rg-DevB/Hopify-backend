@@ -29,11 +29,6 @@ class HospitalizationController extends Controller
         protected HospitalizationRepositoryInterface $repository,
         protected BedRepositoryInterface $bedRepository
     ) {
-        $this->authorizeResource(
-            \App\Modules\Hospitalization\Models\Hospitalization::class,
-            'hospitalization',
-            ['except' => ['index', 'store', 'discharge', 'transfer']]
-        );
     }
 
     public function index(Request $request)

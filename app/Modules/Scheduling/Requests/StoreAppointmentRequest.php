@@ -15,7 +15,7 @@ class StoreAppointmentRequest extends FormRequest
     {
         return [
             'patient_uuid' => ['required', 'exists:patients,uuid'],
-            'doctor_uuid' => ['required', 'exists:users,uuid'],
+            'doctor_uuid' => ['required', 'exists:employees,uuid'],
             'start_time' => ['required', 'date', 'after:now'],
             'end_time' => ['required', 'date', 'after:start_time'],
             'type' => ['nullable', 'string'],

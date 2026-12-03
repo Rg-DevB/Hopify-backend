@@ -1,8 +1,10 @@
 <?php
 
+use App\Shared\Exceptions\AppointmentConflictException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -15,5 +17,13 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // A scheduling conflict is a client error (422) attached
+        // to the requested start_time, in Laravel's validation
+        // error format so API consumers can display it as-is.
+        $exceptions->render(function (AppointmentConflictException $e, Request $request) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'errors' => ['start_time' => [$e->getMessage()]],
+            ], 422);
+        });
     })->create();

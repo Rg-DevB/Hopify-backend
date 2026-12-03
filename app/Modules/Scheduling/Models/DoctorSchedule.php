@@ -5,7 +5,8 @@ namespace App\Modules\Scheduling\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use App\Modules\Foundation\Models\User;
+use App\Modules\Hr\Models\Employee;
+use Carbon\Carbon;
 
 class DoctorSchedule extends Model
 {
@@ -29,7 +30,19 @@ class DoctorSchedule extends Model
 
     public function doctor()
     {
-        return $this->belongsTo(User::class, 'doctor_uuid', 'uuid');
+        // doctor_uuid references employees.uuid (see scheduling
+        // module migration): doctors are Employees, not Users.
+        return $this->belongsTo(Employee::class, 'doctor_uuid', 'uuid');
+    }
+
+    public function durationMinutes(): ?int
+    {
+        if (! $this->start_time || ! $this->end_time) {
+            return null;
+        }
+
+        return (int) Carbon::parse($this->start_time)
+            ->diffInMinutes(Carbon::parse($this->end_time));
     }
 
     public function scopeByDoctor($query, string $doctorUuid)

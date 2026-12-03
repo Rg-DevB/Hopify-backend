@@ -28,4 +28,5 @@ Thumbs.db
 
 # Local test databases (central + per-tenant)
 database/*.sqlite
+database/*.sqlite-*
 database/tenant*

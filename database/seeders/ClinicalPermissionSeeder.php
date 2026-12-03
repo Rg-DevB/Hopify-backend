@@ -6,8 +6,8 @@ namespace Database\Seeders;
 
 use App\Shared\Support\Permissions\ClinicalPermissions;
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
+use App\Modules\Foundation\Models\Permission;
+use App\Modules\Foundation\Models\Role;
 
 class ClinicalPermissionSeeder extends Seeder
 {

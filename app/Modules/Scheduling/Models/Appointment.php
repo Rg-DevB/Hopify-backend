@@ -6,8 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Modules\Hr\Models\Employee;
 use App\Modules\Patient\Models\Patient;
-use App\Modules\Foundation\Models\User;
 
 class Appointment extends Model
 {
@@ -35,6 +35,12 @@ class Appointment extends Model
         'metadata' => 'json',
     ];
 
+    // Mirror the database default so a freshly created model
+    // already carries its status without a refresh.
+    protected $attributes = [
+        'status' => 'pending',
+    ];
+
     // --- Relations ---
 
     public function patient()
@@ -44,7 +50,9 @@ class Appointment extends Model
 
     public function doctor()
     {
-        return $this->belongsTo(User::class, 'doctor_uuid', 'uuid');
+        // doctor_uuid references employees.uuid (see scheduling
+        // module migration): doctors are Employees, not Users.
+        return $this->belongsTo(Employee::class, 'doctor_uuid', 'uuid');
     }
 
     // --- Scopes ---

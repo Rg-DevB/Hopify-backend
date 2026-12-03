@@ -30,6 +30,10 @@ class Patient extends Model
     protected $keyType = 'string';
 
     protected $fillable = [
+        // Explicit uuid assignment is supported (imports, fixtures);
+        // HasUuids only generates one when none is provided. API
+        // input never reaches this model unvalidated (FormRequest + DTO).
+        'uuid',
         'tenant_id',
         'user_id',
         'mrn',
