@@ -1,3 +1,5 @@
+![Hopify - Clinic management, made simple.](docs/brand/banner.svg)
+
 # Hopify Backend
 
 The API behind [Hopify](https://github.com/TheAmazingBuilder/Hopify-frontend), a multi-tenant clinic management platform. Laravel 13, PostgreSQL, one database per clinic.
