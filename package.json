@@ -15,5 +15,9 @@
     },
     "dependencies": {
         "@openai/codex-security": "^0.1.9"
+    },
+    "overrides": {
+        "zod": "^4.6.7",
+        "smol-toml": "^1.9.1"
     }
 }
