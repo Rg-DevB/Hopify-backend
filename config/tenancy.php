@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Stancl\Tenancy\Database\Models\Domain;
-use Stancl\Tenancy\Database\Models\Tenant;
+use App\Modules\Foundation\Models\Tenant;
 
 return [
     'tenant_model' => Tenant::class,
@@ -20,6 +20,13 @@ return [
         '127.0.0.1',
         'localhost',
     ],
+
+    /**
+     * Suffix used to build a new tenant's domain from its slug
+     * at registration time (slug + '.' + suffix). In production
+     * this is the platform domain, e.g. hopify.app.
+     */
+    'domain_suffix' => env('TENANT_DOMAIN_SUFFIX', 'localhost'),
 
     /**
      * Tenancy bootstrappers are executed when tenancy is initialized.
@@ -61,6 +68,12 @@ return [
             'sqlite' => Stancl\Tenancy\TenantDatabaseManagers\SQLiteDatabaseManager::class,
             'mysql' => Stancl\Tenancy\TenantDatabaseManagers\MySQLDatabaseManager::class,
             'mariadb' => Stancl\Tenancy\TenantDatabaseManagers\MySQLDatabaseManager::class,
+            // Database-per-tenant: production runs on our own
+            // PostgreSQL server (Oracle Cloud VM), where the app
+            // user has CREATEDB and can create one database per
+            // clinic on demand. See docs/deployment-oracle.md.
+            // (If the DB ever moves to a single-database host such
+            // as Supabase, switch this to PostgreSQLSchemaManager.)
             'pgsql' => Stancl\Tenancy\TenantDatabaseManagers\PostgreSQLDatabaseManager::class,
 
         /**
@@ -194,7 +207,7 @@ return [
      * Parameters used by the tenants:seed command.
      */
     'seeder_parameters' => [
-        '--class' => 'DatabaseSeeder', // root seeder class
-        // '--force' => true, // This needs to be true to seed tenant databases in production
+        '--class' => 'Database\\Seeders\\TenantSeeder', // per-tenant seeder (roles + permissions)
+        '--force' => true, // This needs to be true to seed tenant databases in production
     ],
 ];

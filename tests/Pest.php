@@ -36,14 +36,14 @@ expect()->extend('toBeOne', function () {
     return $this->toBe(1);
 });
 
-function createTenant(array $attributes = []): \Stancl\Tenancy\Database\Models\Tenant
+function createTenant(array $attributes = []): \App\Modules\Foundation\Models\Tenant
 {
-    $tenant = \Stancl\Tenancy\Database\Models\Tenant::factory()->create($attributes);
+    $tenant = \App\Modules\Foundation\Models\Tenant::factory()->create($attributes);
     $tenant->domains()->create(['domain' => $tenant->id . '.localhost']);
     return $tenant;
 }
 
-function tenantContext(\Stancl\Tenancy\Database\Models\Tenant $tenant, callable $callback): mixed
+function tenantContext(\App\Modules\Foundation\Models\Tenant $tenant, callable $callback): mixed
 {
     return $tenant->run($callback);
 }

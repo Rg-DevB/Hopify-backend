@@ -26,8 +26,9 @@ return new class extends Migration
 
         // 1. Table principale des Patients
         Schema::create('patients', function (Blueprint $table) {
-            $table->uuid('uuid')->primary(); 
-            $table->foreignUuid('user_uuid')->nullable()->constrained('users', 'id')->nullOnDelete();
+            $table->uuid('uuid')->primary();
+            $table->string('tenant_id')->nullable()->index();
+            $table->foreignUuid('user_uuid')->nullable()->constrained('users', 'uuid')->nullOnDelete();
 
             $table->string('mrn', 20); 
             $table->string('fname', 100);

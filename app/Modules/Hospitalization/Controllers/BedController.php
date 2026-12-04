@@ -20,11 +20,6 @@ class BedController extends Controller
     public function __construct(
         protected BedRepositoryInterface $repository
     ) {
-        $this->authorizeResource(
-            \App\Modules\Hospitalization\Models\Bed::class,
-            'bed',
-            ['except' => ['index', 'store']]
-        );
     }
 
     public function index(Request $request)

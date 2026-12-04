@@ -33,16 +33,19 @@ class UpdateAppointmentAction
             ]);
         }
 
-        if ($dto->end_time->lessThanOrEqualTo($dto->start_time)) {
+        $startTime = Carbon::parse($dto->start_time);
+        $endTime = Carbon::parse($dto->end_time);
+
+        if ($endTime->lessThanOrEqualTo($startTime)) {
             throw ValidationException::withMessages([
-                'end_time' => ['L'heure de fin doit être après l'heure de début.'],
+                'end_time' => ["L'heure de fin doit être après l'heure de début."],
             ]);
         }
 
         $overlapping = $this->appointmentRepository->getOverlapping(
             $dto->doctor_uuid,
-            $dto->start_time->toDateTimeString(),
-            $dto->end_time->toDateTimeString(),
+            $startTime->toDateTimeString(),
+            $endTime->toDateTimeString(),
             $uuid
         );
 
@@ -52,17 +55,17 @@ class UpdateAppointmentAction
             ]);
         }
 
-        $dayOfWeek = (int) $dto->start_time->format('w');
+        $dayOfWeek = (int) $startTime->format('w');
         $schedules = $this->scheduleRepository->getByDoctorAndDay($dto->doctor_uuid, $dayOfWeek);
 
         if ($schedules->isEmpty()) {
             throw ValidationException::withMessages([
-                'start_time' => ['Le médecin n'est pas disponible ce jour-là.'],
+                'start_time' => ["Le médecin n'est pas disponible ce jour-là."],
             ]);
         }
 
-        $startTime = Carbon::createFromFormat('H:i:s', $dto->start_time->format('H:i:s'));
-        $endTime = Carbon::createFromFormat('H:i:s', $dto->end_time->format('H:i:s'));
+        $startTime = Carbon::createFromFormat('H:i:s', $startTime->format('H:i:s'));
+        $endTime = Carbon::createFromFormat('H:i:s', $endTime->format('H:i:s'));
 
         $isWithinSchedule = $schedules->some(function ($schedule) use ($startTime, $endTime) {
             $scheduleStart = Carbon::createFromFormat('H:i:s', $schedule->start_time->format('H:i:s'));
@@ -73,7 +76,7 @@ class UpdateAppointmentAction
 
         if (! $isWithinSchedule) {
             throw ValidationException::withMessages([
-                'start_time' => ['Le rendez-vous n'est pas dans les horaires du médecin.'],
+                'start_time' => ["Le rendez-vous n'est pas dans les horaires du médecin."],
             ]);
         }
 

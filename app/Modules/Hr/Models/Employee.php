@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Shared\Enums\EmployeeRoleType;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -70,6 +71,16 @@ class Employee extends Model
             'employee_uuid',
             'uuid'
         );
+    }
+
+    public function employeeShifts(): HasMany
+    {
+        return $this->hasMany(EmployeeShift::class, 'employee_uuid', 'uuid');
+    }
+
+    public function leaveRequests(): HasMany
+    {
+        return $this->hasMany(LeaveRequest::class, 'employee_uuid', 'uuid');
     }
 
     public function scopeActive(Builder $query): Builder

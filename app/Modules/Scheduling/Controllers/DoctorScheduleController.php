@@ -20,11 +20,6 @@ class DoctorScheduleController extends Controller
     public function __construct(
         protected DoctorScheduleRepositoryInterface $repository
     ) {
-        $this->authorizeResource(
-            \App\Modules\Scheduling\Models\DoctorSchedule::class,
-            'doctorSchedule',
-            ['except' => ['index', 'store']]
-        );
     }
 
     public function index(Request $request)

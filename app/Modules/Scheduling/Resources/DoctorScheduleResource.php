@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Scheduling\Resources;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,8 +21,9 @@ class DoctorScheduleResource extends JsonResource
             ]),
             'day_of_week' => $this->day_of_week,
             'day_name' => $this->getDayName(),
-            'start_time' => $this->start_time?->format('H:i'),
-            'end_time' => $this->end_time?->format('H:i'),
+            // start_time/end_time are TIME columns (strings), not dates.
+            'start_time' => $this->start_time ? Carbon::parse($this->start_time)->format('H:i') : null,
+            'end_time' => $this->end_time ? Carbon::parse($this->end_time)->format('H:i') : null,
             'duration_minutes' => $this->durationMinutes(),
             'is_active' => $this->is_active,
             'created_at' => $this->created_at?->toIso8601String(),

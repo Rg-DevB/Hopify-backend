@@ -1,0 +1,15 @@
+[Unit]
+Description=Hopify Laravel queue worker
+After=network.target postgresql.service redis-server.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/hopify
+ExecStart=/usr/bin/php /var/www/hopify/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

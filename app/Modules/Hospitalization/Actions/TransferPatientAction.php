@@ -45,7 +45,7 @@ class TransferPatientAction
         $toBed = $this->bedRepository->findByUuid($dto->to_bed_uuid);
         if (! $toBed || ! $toBed->isAvailable()) {
             throw ValidationException::withMessages([
-                'to_bed_uuid' => ['Le lit de destination n'est pas disponible.'],
+                'to_bed_uuid' => ["Le lit de destination n'est pas disponible."],
             ]);
         }
 

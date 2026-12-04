@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Clinical\Policies;
 
+use App\Shared\Support\Permissions\ClinicalPermissions;
+
 use App\Modules\Clinical\Models\Prescription;
 use App\Modules\Foundation\Models\User;
 use App\Shared\Enums\EmployeeRoleType;

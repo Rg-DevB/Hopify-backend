@@ -181,4 +181,11 @@ class ConsultationRepository implements ConsultationRepositoryInterface
     {
         return Consultation::create($data);
     }
+
+    public function update(Consultation $consultation, array $data): Consultation
+    {
+        $consultation->update($data);
+
+        return $consultation->fresh($this->defaultRelations);
+    }
 }

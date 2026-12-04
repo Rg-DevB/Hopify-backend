@@ -19,7 +19,7 @@ class CreateDoctorScheduleAction
     {
         if ($dto->end_time->lessThanOrEqualTo($dto->start_time)) {
             throw ValidationException::withMessages([
-                'end_time' => ['L'heure de fin doit être après l'heure de début.'],
+                'end_time' => ["L'heure de fin doit être après l'heure de début."],
             ]);
         }
 

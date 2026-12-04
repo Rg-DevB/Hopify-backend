@@ -20,11 +20,6 @@ class RoomController extends Controller
     public function __construct(
         protected RoomRepositoryInterface $repository
     ) {
-        $this->authorizeResource(
-            \App\Modules\Hospitalization\Models\Room::class,
-            'room',
-            ['except' => ['index', 'store']]
-        );
     }
 
     public function index(Request $request)

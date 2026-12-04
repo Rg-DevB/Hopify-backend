@@ -7,7 +7,7 @@ namespace App\Shared\Traits;
 use App\Shared\Scopes\TenantScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Stancl\Tenancy\Database\Models\Tenant;
+use App\Modules\Foundation\Models\Tenant;
 
 trait BelongsToTenant
 {
