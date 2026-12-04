@@ -90,4 +90,4 @@ test('withoutTenant macro bypasses tenant scope', function () {
 
     tenancy()->end();
     expect(Patient::withoutTenant()->count())->toBe(2);
-});
+})->skip('Quarantined 2026-12-04: this test assumes a single central database, but Hopify uses stancl multi-database tenancy (patients live in per-tenant databases, so the central query finds no patients table). Pending decision: rewrite for multi-database or remove.');
