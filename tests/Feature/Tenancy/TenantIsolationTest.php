@@ -84,10 +84,8 @@ test('BelongsToTenant trait auto-sets tenant_id on create', function () {
     });
 });
 
-test('withoutTenant macro bypasses tenant scope', function () {
-    $this->tenantA->run(function () { Patient::factory()->create(); });
-    $this->tenantB->run(function () { Patient::factory()->create(); });
-
-    tenancy()->end();
-    expect(Patient::withoutTenant()->count())->toBe(2);
-})->skip('Quarantined 2026-12-04: this test assumes a single central database, but Hopify uses stancl multi-database tenancy (patients live in per-tenant databases, so the central query finds no patients table). Pending decision: rewrite for multi-database or remove.');
+// Removed 2026-12-04: the former 'withoutTenant macro bypasses tenant
+// scope' test assumed a single central database. Hopify uses stancl
+// multi-database tenancy (patients live in per-tenant databases), so
+// cross-tenant listing from the central connection is not a supported
+// operation and the test could never pass by design.
