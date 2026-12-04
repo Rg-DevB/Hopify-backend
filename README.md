@@ -1,58 +1,71 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Hopify Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+The API behind [Hopify](https://github.com/TheAmazingBuilder/Hopify-frontend), a multi-tenant clinic management platform. Laravel 13, PostgreSQL, one database per clinic.
 
-## About Laravel
+Every clinic that registers gets its own database, its own subdomain and its own data. Nothing is shared between tenants except the central registry of clinics and domains. The frontend is a separate Next.js app; this repository is the engine.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Live
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **API**: https://hopify-backend.onrender.com (health check: `/up`)
+- **Frontend**: https://hopify-frontend.vercel.app
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Architecture
 
-## Learning Laravel
+The codebase is organized in self-contained modules under `app/Modules/`, each following the same pattern (routes, controllers, form requests, DTOs, actions, repositories, resources, policies). Modules are auto-discovered at boot, so adding one is mostly a matter of dropping the folder in.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Module | Responsibility |
+| --- | --- |
+| Foundation | Clinics (tenants), domains, users, auth, departments |
+| Patient | Patient records, allergies, medical antecedents |
+| Scheduling | Appointments, doctor schedules, availability |
+| Clinical | Consultations, prescriptions, lab and imaging orders |
+| Hospitalization | Admissions, beds, discharges |
+| Pharmacy | Medications, stock, transactions |
+| Billing | Invoices, payments, tariffs |
+| Hr | Employees, shifts, leave requests |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Details in [docs/architecture/modular-architecture.md](docs/architecture/modular-architecture.md).
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Key design choices:
 
-## Agentic Development
+- **Tenancy**: [stancl/tenancy](https://tenancyforlaravel.com) with database-per-tenant on PostgreSQL. Tenancy initializes before authentication on every route, because API tokens live in the tenant database.
+- **Auth**: Laravel Sanctum. Registration happens on the central domain and provisions the clinic (database, migrations, seed data, first admin). Login happens on the clinic subdomain.
+- **Authorization**: spatie/laravel-permission with UUID models, plus tenant-aware policies.
+- **UUID primary keys** everywhere.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## API overview
+
+All routes live under `/api/v1`. Central routes: clinic registration. Tenant routes (clinic subdomain + Bearer token): auth (`login`, `logout`, `me`, password reset), dashboard aggregates, patients, appointments, consultations, hospitalizations, pharmacy, billing, HR, audit logs, and the rest of the modules above.
+
+## Getting started
+
+Requirements: PHP 8.4, Composer, PostgreSQL.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/TheAmazingBuilder/Hopify-backend.git
+cd Hopify-backend
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Registering a clinic through `POST /api/v1/auth/register` creates its database automatically. For local tenant subdomains, point a wildcard host (for example `*.hopify.test`) at your machine.
 
-## Contributing
+## Tests
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan test
+```
 
-## Code of Conduct
+The Pest suite covers auth, tenancy isolation, scheduling conflicts, dashboard aggregates, clinical workflows and more. CI runs the full suite plus `composer audit` on every push and pull request.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Deployment
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- **Temporary hosting** (Render + Neon): see [docs/deployment-render-neon.md](docs/deployment-render-neon.md). One Docker container runs the web server, queue worker and scheduler; Neon hosts the central and per-clinic databases.
+- **Target hosting** (Oracle Cloud Always Free): see [docs/deployment-oracle.md](docs/deployment-oracle.md). A dedicated VM with its own PostgreSQL, wildcard DNS and nightly backups.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT.
