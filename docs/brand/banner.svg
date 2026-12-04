@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-label="Hopify - Clinic management, made simple.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#083F49"/>
+      <stop offset="1" stop-color="#0B5A66"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <g transform="translate(110,180) scale(0.5469)">
+    <rect x="16" y="16" width="480" height="480" rx="112" fill="#FFFFFF"/>
+    <rect x="143" y="150" width="84" height="212" rx="16" fill="#0B5A66"/>
+    <rect x="79" y="214" width="212" height="84" rx="16" fill="#0B5A66"/>
+    <polyline points="291,256 322,256 340,204 364,308 386,256 470,256" fill="none" stroke="#0B5A66" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="440" y="296" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif" font-size="116" font-weight="800" letter-spacing="-3" fill="#FFFFFF">Hopify</text>
+  <text x="444" y="362" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif" font-size="39" font-weight="600" fill="#A7E8F0">Clinic management, made simple.</text>
+  <text x="444" y="416" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif" font-size="25" font-weight="500" fill="#D7F3F7">Patients, appointments, consultations,</text>
+  <text x="444" y="452" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif" font-size="25" font-weight="500" fill="#D7F3F7">pharmacy and billing - one platform per clinic.</text>
+</svg>
